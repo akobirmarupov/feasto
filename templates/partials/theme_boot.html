@@ -1,0 +1,29 @@
+{% comment %}
+  Sahifa chizilishidan OLDIN temani qo'yamiz — aks holda tungi rejimda
+  bir lahza oq ekran "miltillab" ketadi (flash of wrong theme).
+
+  MUHIM: bu yerda `{# ... #}` ishlatib bo'lmaydi — Django'da u bir
+  qatorlik izoh, ko'p qatorga cho'zilsa sahifaning eng tepasida MATN
+  bo'lib chiqib qoladi. Ko'p qatorlik izoh faqat `{% comment %}`.
+{% endcomment %}
+<script>
+  (function () {
+    try {
+      var mode = localStorage.getItem("joyband.theme");
+      if (mode === "dark" || mode === "light") {
+        document.documentElement.setAttribute("data-theme", mode);
+      }
+      var lang = localStorage.getItem("joyband.lang");
+      if (lang) document.documentElement.lang = lang;
+
+      // Kirish animatsiyasi — seansda BIR MARTA. Bayroq shu yerda,
+      // sahifa chizilishidan oldin qo'yiladi: ikkinchi sahifada parda
+      // bir lahzaga ham ko'rinmaydi.
+      if (sessionStorage.getItem("joyband.intro")) {
+        document.documentElement.setAttribute("data-intro", "seen");
+      } else {
+        sessionStorage.setItem("joyband.intro", "1");
+      }
+    } catch (e) { /* localStorage yopiq */ }
+  })();
+</script>

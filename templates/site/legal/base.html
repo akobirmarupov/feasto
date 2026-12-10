@@ -1,0 +1,26 @@
+{% load static %}<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page_title }} · Joyband</title>
+<meta name="theme-color" content="#0B3B2E">
+<link rel="icon" type="image/svg+xml" href="{% static 'images/joyband-app-icon.svg' %}">
+<link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+<link rel="stylesheet" href="{% static 'site/site.css' %}?v={{ asset_version }}">
+<style>
+.legal-top{background:#fff;border-bottom:1px solid #E4DDD1}
+.legal-top div{max-width:880px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
+.legal-top img{height:36px;display:block}
+.legal{max-width:880px;margin:0 auto;padding:48px 24px 80px;font-size:18px;line-height:1.6}
+.legal h1{font-size:40px;line-height:1.2;margin:0 0 8px;font-weight:700}
+.legal h2{font-size:24px;margin:36px 0 8px}
+.legal .muted{color:#665E55;font-size:15px}
+.legal a{color:#0B3B2E;text-decoration:underline}
+</style>
+</head>
+<body>
+<header class="legal-top"><div><a href="/"><img src="{% static 'images/joyband-logo.svg' %}" alt="Joyband"></a><a href="/" style="font-size:16px">← Bosh sahifa</a></div></header>
+<main class="legal">{% block content %}{% endblock %}</main>
+</body>
+</html>

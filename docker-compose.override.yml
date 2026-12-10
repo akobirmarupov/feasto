@@ -35,4 +35,8 @@ services:
   db:
     # Bazaga host'dan DBeaver/psql bilan ulanish uchun. Prodda ochilmaydi.
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5434:5432"
+
+  redis:
+    ports:
+      - "127.0.0.1:6381:6379"

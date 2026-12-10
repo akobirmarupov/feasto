@@ -1,4 +1,4 @@
-# Feasto — Backend (API)
+# Joyband — Backend (API)
 
 Restoran va to'yxonalarni onlayn qidirish, filtrlash va bron qilish platformasining serveri.
 Django 5.2 + DRF + PostgreSQL + Redis + Celery. Faqat API: veb va mobil ilova alohida loyihada.

@@ -635,7 +635,7 @@ class PushTests(TestCase):
         note = notify(self.user, title="Salom")
         self.assertFalse(push.schedule_push(note))
 
-    @override_settings(FCM_SERVICE_ACCOUNT_FILE="/tmp/sa.json", FCM_PROJECT_ID="feasto")
+    @override_settings(FCM_SERVICE_ACCOUNT_FILE="/tmp/sa.json", FCM_PROJECT_ID="joyband")
     def test_send_to_user_and_deactivate_invalid_tokens(self):
         Device.objects.create(user=self.user, token="good")
         Device.objects.create(user=self.user, token="bad")
@@ -650,13 +650,13 @@ class PushTests(TestCase):
         self.assertFalse(Device.objects.get(token="bad").is_active)
         self.assertTrue(Device.objects.get(token="good").is_active)
 
-    @override_settings(FCM_SERVICE_ACCOUNT_FILE="/tmp/sa.json", FCM_PROJECT_ID="feasto")
+    @override_settings(FCM_SERVICE_ACCOUNT_FILE="/tmp/sa.json", FCM_PROJECT_ID="joyband")
     def test_notify_schedules_push_task(self):
         with patch("notifications.tasks.send_push_task.delay") as delay:
             note = notify(self.user, title="Salom")
         delay.assert_called_once_with(str(note.pk))
 
-    @override_settings(FCM_SERVICE_ACCOUNT_FILE="/tmp/sa.json", FCM_PROJECT_ID="feasto")
+    @override_settings(FCM_SERVICE_ACCOUNT_FILE="/tmp/sa.json", FCM_PROJECT_ID="joyband")
     def test_send_push_task_uses_notification_content(self):
         Device.objects.create(user=self.user, token="good")
         with patch("notifications.tasks.send_push_task.delay"):

@@ -1,3 +1,4 @@
+from common.cache import cache_public_get
 import logging
 
 from django.db import transaction
@@ -32,6 +33,7 @@ class BannerListAPIView(APIView):
             OpenApiParameter("lang", str, description="uz | ru | en"),
         ],
     )
+    @cache_public_get(120)
     def get(self, request):
         queryset = Banner.objects.live().order_by("order", "-created_at")
         placement = request.GET.get("placement")

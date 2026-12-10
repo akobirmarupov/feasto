@@ -86,6 +86,7 @@ class LocationVisibilityMixin:
 
 
 class BusinessListSerializer(LocationVisibilityMixin, serializers.ModelSerializer):
+    region_display = serializers.CharField(source="get_region_display", read_only=True)
     business_type_display = serializers.CharField(source="get_business_type_display", read_only=True)
     cuisine_display = serializers.CharField(source="get_cuisine_display", read_only=True)
     rooms_count = serializers.IntegerField(read_only=True, default=0)
@@ -107,7 +108,7 @@ class BusinessListSerializer(LocationVisibilityMixin, serializers.ModelSerialize
         model = Business
         fields = [
             "id", "name", "business_type", "business_type_display",
-            "address", "district", "latitude", "longitude", "map_links",
+            "address", "region", "region_display", "district", "latitude", "longitude", "map_links",
             "location_locked",
             "description", "cover_photo", "cuisine", "cuisine_display",
             "open_time", "close_time", "rating_avg", "reviews_count",
@@ -118,6 +119,7 @@ class BusinessListSerializer(LocationVisibilityMixin, serializers.ModelSerialize
 
 
 class BusinessDetailSerializer(LocationVisibilityMixin, serializers.ModelSerializer):
+    region_display = serializers.CharField(source="get_region_display", read_only=True)
     business_type_display = serializers.CharField(source="get_business_type_display", read_only=True)
     cuisine_display = serializers.CharField(source="get_cuisine_display", read_only=True)
     gallery = BusinessPhotoSerializer(source="photos", many=True, read_only=True)
@@ -142,7 +144,7 @@ class BusinessDetailSerializer(LocationVisibilityMixin, serializers.ModelSeriali
         model = Business
         fields = [
             "id", "name", "business_type", "business_type_display",
-            "address", "district", "latitude", "longitude", "map_links",
+            "address", "region", "region_display", "district", "latitude", "longitude", "map_links",
             "location_locked",
             "description", "cover_photo", "gallery",
             "cuisine", "cuisine_display", "open_time", "close_time",
@@ -189,12 +191,13 @@ class BusinessDetailSerializer(LocationVisibilityMixin, serializers.ModelSeriali
 
 
 class BusinessUpdateSerializer(serializers.ModelSerializer):
+    region_display = serializers.CharField(source="get_region_display", read_only=True)
     map_links = serializers.DictField(read_only=True)
 
     class Meta:
         model = Business
         fields = [
-            "id", "name", "business_type", "address", "district",
+            "id", "name", "business_type", "address", "region", "region_display", "district",
             "latitude", "longitude", "map_link", "map_links",
             "description", "cover_photo",
             "cuisine", "open_time", "close_time",
@@ -235,6 +238,7 @@ class BusinessUpdateSerializer(serializers.ModelSerializer):
 
 
 class BusinessAdminSerializer(serializers.ModelSerializer):
+    region_display = serializers.CharField(source="get_region_display", read_only=True)
     owner_name = serializers.CharField(source="owner.full_name", read_only=True)
     owner_phone = serializers.CharField(source="owner.phone_number", read_only=True)
     map_links = serializers.DictField(read_only=True)
@@ -243,7 +247,7 @@ class BusinessAdminSerializer(serializers.ModelSerializer):
     class Meta:
         model = Business
         fields = [
-            "id", "name", "business_type", "address", "district", "owner",
+            "id", "name", "business_type", "address", "region", "region_display", "district", "owner",
             "owner_name", "owner_phone", "telegram_username", "map_link", "map_links",
             "is_visible", "rating_avg",
             "reviews_count", "subscription_status", "created_at",

@@ -23,7 +23,7 @@ if not DEBUG and not ALLOWED_HOSTS:
     raise ImproperlyConfigured(
         "ALLOWED_HOSTS bo'sh, DEBUG esa False. Bunday holatda sayt har bir "
         "so'rovga 400 qaytaradi. `.env` da domenlarni ko'rsating, masalan: "
-        "ALLOWED_HOSTS=api.feasto.uz,feasto.uz"
+        "ALLOWED_HOSTS=api.joyband.uz,joyband.uz"
     )
 
 if not DEBUG and (SECRET_KEY.startswith("django-insecure-") or len(SECRET_KEY) < 40):
@@ -73,6 +73,7 @@ LOCAL_APPS = [
     "subscriptions",
     "content",
     "notifications",
+    "web",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + EXTERNAL_APPS + LOCAL_APPS
@@ -102,6 +103,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "web.context_processors.asset_version",
             ],
         },
     },
@@ -173,6 +175,7 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "common.exceptions.api_exception_handler",
+    "NUM_PROXIES": config("NUM_PROXIES", default=1, cast=int),
     "DEFAULT_THROTTLE_CLASSES": (
         "common.throttles.BurstUserThrottle",
         "common.throttles.SustainedUserThrottle",
@@ -180,17 +183,17 @@ REST_FRAMEWORK = {
         "common.throttles.SustainedAnonThrottle",
     ),
     "DEFAULT_THROTTLE_RATES": {
-        "burst_user": "120/min",
-        "sustained_user": "5000/day",
-        "burst_anon": "40/min",
-        "sustained_anon": "1000/day",
+        "burst_user": config("THROTTLE_BURST_USER", default="600/min"),
+        "sustained_user": config("THROTTLE_SUSTAINED_USER", default="50000/day"),
+        "burst_anon": config("THROTTLE_BURST_ANON", default="300/min"),
+        "sustained_anon": config("THROTTLE_SUSTAINED_ANON", default="20000/day"),
 
         "login": "10/min",
         "reservation_create": "10/hour",
         "business_application": "3/day",
         "review_create": "20/day",
 
-        "feedback": "10/day",
+        "feedback": "30/day",
     },
     "DEFAULT_RENDERER_CLASSES": (
         ("rest_framework.renderers.JSONRenderer",)
@@ -204,7 +207,7 @@ REST_FRAMEWORK = {
 
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Feasto API",
+    "TITLE": "Joyband API",
     "DESCRIPTION": "Restoran va to'yxonalarni onlayn qidirish va bron qilish platformasi",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -236,7 +239,7 @@ CACHES = {
             "SOCKET_TIMEOUT": 3,
             "IGNORE_EXCEPTIONS": True,
         },
-        "KEY_PREFIX": "feasto",
+        "KEY_PREFIX": "joyband",
     }
 }
 DJANGO_REDIS_IGNORE_EXCEPTIONS = True
@@ -250,7 +253,7 @@ if "test" in sys.argv:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-            "LOCATION": "feasto-tests",
+            "LOCATION": "joyband-tests",
         }
     }
 
@@ -321,6 +324,12 @@ TELEGRAM_ADMIN_CHAT_ID = config("TELEGRAM_ADMIN_CHAT_ID", default="")
 FCM_SERVICE_ACCOUNT_FILE = config("FCM_SERVICE_ACCOUNT_FILE", default="")
 FCM_PROJECT_ID = config("FCM_PROJECT_ID", default="")
 
+if "test" in sys.argv:
+    TELEGRAM_BOT_TOKEN = ""
+    TELEGRAM_ADMIN_CHAT_ID = ""
+    FCM_SERVICE_ACCOUNT_FILE = ""
+    FCM_PROJECT_ID = ""
+
 
 LANGUAGE_CODE = "uz"
 TIME_ZONE = "Asia/Tashkent"
@@ -336,7 +345,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    "staticfiles": {"BACKEND": "common.storage.JoybandStaticStorage"},
 }
 
 if DEBUG:
@@ -405,7 +414,7 @@ LOGGING = {
         },
         "file": {
             "class": "logging.handlers.RotatingFileHandler",
-            "filename": LOG_DIR / "feasto.log",
+            "filename": LOG_DIR / "joyband.log",
             "maxBytes": 10 * 1024 * 1024,
             "backupCount": 10,
             "formatter": "verbose",

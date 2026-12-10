@@ -1,0 +1,38 @@
+.brand-mark {
+  flex-shrink: 0;
+  width: 28px; height: 28px; object-fit: contain;
+  vertical-align: middle;
+}
+
+.brand, .topbar-brand, .auth-visual .logo, .footer-brand, .intro-word {
+  font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.side-nav .brand { gap: var(--sp-2); }
+.side-nav .brand .brand-mark { width: 30px; height: 30px; }
+
+.topbar-brand { gap: var(--sp-2); }
+.topbar-brand .brand-mark { width: 26px; height: 26px; }
+
+.auth-visual .logo { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.auth-visual .logo .brand-mark { width: 32px; height: 32px; }
+
+.footer-brand { display: flex; align-items: center; gap: var(--sp-2); }
+.footer-brand .brand-mark { width: 24px; height: 24px; }
+
+.auth-visual .brand-mark,
+:root[data-theme="dark"] .brand-mark {
+  content: url("../../images/brand/joyband-mark-white.svg");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-mark {
+    content: url("../../images/brand/joyband-mark-white.svg");
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar-brand .brand-mark { width: 24px; height: 24px; }
+}

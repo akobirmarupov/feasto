@@ -1,164 +1,57 @@
-from pathlib import Path
-
 from django.templatetags.static import static
 
-LOGO_FILE = Path(__file__).resolve().parent.parent / "static" / "images" / "logo.png"
+
+def logo(request):
+    return {"light": static("images/joyband-logo.svg"), "dark": static("images/joyband-logo-white.svg")}
 
 
-def site_logo(request):
-    if not LOGO_FILE.exists():
-        return None
-    url = static("images/logo.png")
-    return {"light": url, "dark": url}
+def icon(request):
+    return {"light": static("images/joyband-mark.svg"), "dark": static("images/joyband-mark-white.svg")}
+
+
+def favicons(request):
+    return [{"rel": "icon", "sizes": "any", "type": "image/svg+xml", "href": static("images/joyband-app-icon.svg")}]
 
 
 UNFOLD = {
-    "SITE_TITLE": "Feasto Admin",
-    "SITE_HEADER": "Feasto",
-    "SITE_SUBHEADER": "Feasto boshqaruv paneli",
+    "SITE_TITLE": "Joyband Admin",
+    "SITE_HEADER": "Joyband",
+    "SITE_SUBHEADER": "Joyband boshqaruv paneli",
     "SITE_URL": "/",
-    "SITE_SYMBOL": "restaurant",
-    "BORDER_RADIUS": "16px",
-    "THEME": "dark",
-    "SITE_LOGO": site_logo,
-    "STYLES": {
-    "css": [
-        lambda request: """
-            /* ===== LOGO (sidebar / navbar) ===== */
-            html body div.flex.items-center.gap-4 img.unfold-logo,
-            html body .unfold-sidebar header img,
-            html body a[href="/admin/"] img {
-                width: 70px !important;
-                height: 70px !important;
-                object-fit: cover !important;
-                border-radius: 50% !important;
-                border: 3px solid #10b981 !important;
-                box-shadow: 0 0 15px rgba(16, 185, 129, 0.4) !important;
-                margin: 15px auto !important;
-                display: block !important;
-            }
-            html body div.flex.items-center.gap-4 .material-symbols-outlined {
-                display: none !important;
-            }
-
-            /* ===== LOGO (login sahifasi) ===== */
-            html body div[class*="login"] img,
-            html body .unfold-login-box img {
-                width: 130px !important;
-                height: 130px !important;
-                border-radius: 50% !important;
-                border: 4px solid #10b981 !important;
-                box-shadow: 0 0 25px rgba(16, 185, 129, 0.5) !important;
-                margin: 0 auto 30px auto !important;
-            }
-
-            /* ===== SIDEBAR ===== */
-            html body .unfold-sidebar {
-                background-color: #0f141c !important;
-                border-right: 1px solid #1e293b !important;
-            }
-            html .unfold-sidebar-section-title {
-                color: #10b981 !important;
-                font-weight: 700 !important;
-                text-transform: uppercase !important;
-                letter-spacing: 0.05em !important;
-                border-left: 3px solid #10b981 !important;
-                padding-left: 10px !important;
-            }
-
-            /* ===== FAQAT DASHBOARD KARTALARI (bosh sahifadagi statistika bloklari) =====
-               DIQQAT: bu endi juda tor — faqat bosh sahifa "grid" ichidagi to'g'ridan-to'g'ri
-               bolalarga tegadi, forma inputlariga UMUMAN tegmaydi. */
-            html body main > div.grid > div.rounded-default,
-            html body main > div.grid > div[class*="border"][class*="p-"] {
-                background-color: #1a2333 !important;
-                border: 2px solid #2e3b52 !important;
-                border-radius: 20px !important;
-                box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3) !important;
-            }
-
-            /* ===== JADVAL (list ko'rinishi) ===== */
-            html body table {
-                background: #151c2c !important;
-                border-radius: 12px !important;
-                border: 1px solid #243146 !important;
-                border-collapse: separate !important;
-                border-spacing: 0 !important;
-                overflow: hidden !important;
-                width: 100% !important;
-            }
-            html body table thead th {
-                background-color: #202b40 !important;
-                color: #e2e8f0 !important;
-                font-weight: 700 !important;
-                text-transform: uppercase !important;
-                letter-spacing: 0.04em !important;
-                font-size: 12px !important;
-                border-bottom: 2px solid #10b981 !important;
-            }
-            html body table th,
-            html body table td {
-                border: 1px solid #2e3b52 !important;
-                padding: 12px 16px !important;
-                color: #cbd5e1 !important;
-            }
-            html body table tbody tr {
-                background-color: #151c2c !important;
-            }
-            html body table tbody tr:nth-child(even) {
-                background-color: #182031 !important;
-            }
-            html body table tbody tr:hover {
-                background-color: #1f2c40 !important;
-            }
-            html body table td a {
-                color: #34d399 !important;
-                font-weight: 600 !important;
-                text-decoration: none !important;
-            }
-            html body table td a:hover {
-                color: #6ee7b7 !important;
-                text-decoration: underline !important;
-            }
-
-            /* ===== FORMA MAYDONLARI — endi ANIQ va aloha ko'rinadi =====
-               Unfold har bir input/select/textarea uchun o'zining klasslarini
-               beradi, biz ularning ustidan aniq fon/chegara/soya qo'yamiz. */
-            html body input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="hidden"]),
-            html body select,
-            html body textarea,
-            html body .unfold-input,
-            html body [class*="AdminTextInput"] {
-                background-color: #151c2c !important;
-                border: 1px solid #3a4a63 !important;
-                border-radius: 10px !important;
-                color: #e2e8f0 !important;
-                padding: 10px 14px !important;
-                box-shadow: none !important;
-            }
-            html body input:not([type="checkbox"]):not([type="radio"]):focus,
-            html body select:focus,
-            html body textarea:focus {
-                border-color: #10b981 !important;
-                box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35) !important;
-                outline: none !important;
-            }
-
-            /* Har bir forma qatorini (label + input) bir oz ajratib turish */
-            html body form .flex.flex-col.gap-2,
-            html body form div[class*="mb-"] {
-                margin-bottom: 16px !important;
-            }
-
-            /* ===== INLINE JADVALLAR (Room / Hall inline) ===== */
-            html body .inline-group table th,
-            html body .inline-group table td {
-                border: 1px solid #243146 !important;
-                padding: 10px 14px !important;
-            }
-        """
-    ],
-},
+    "SITE_LOGO": logo,
+    "SITE_ICON": icon,
+    "SITE_FAVICONS": favicons,
+    "BORDER_RADIUS": "12px",
+    "THEME": "light",
+    "COLORS": {
+        "base": {
+            "50": "oklch(98.4% .005 84.6)",
+            "100": "oklch(97.1% .009 84.6)",
+            "200": "oklch(92.6% .012 84.6)",
+            "300": "oklch(86.8% .014 84.6)",
+            "400": "oklch(70.5% .016 84.6)",
+            "500": "oklch(55% .016 84.6)",
+            "600": "oklch(44.5% .015 84.6)",
+            "700": "oklch(37.2% .014 84.6)",
+            "800": "oklch(27.8% .012 84.6)",
+            "900": "oklch(21% .01 84.6)",
+            "950": "oklch(14% .008 84.6)",
+        },
+        "primary": {
+            "50": "oklch(97.4% .015 170.6)",
+            "100": "oklch(93.8% .032 170.6)",
+            "200": "oklch(87.5% .058 170.6)",
+            "300": "oklch(78% .08 170.6)",
+            "400": "oklch(65% .09 170.6)",
+            "500": "oklch(52% .08 170.6)",
+            "600": "oklch(31.7% .055 170.6)",
+            "700": "oklch(27.5% .048 170.6)",
+            "800": "oklch(23.5% .041 170.6)",
+            "900": "oklch(19.5% .034 170.6)",
+            "950": "oklch(14.5% .026 170.6)",
+        },
+    },
+    "STYLES": [lambda request: static("css/joyband-admin.css")],
     "SIDEBAR": {
         "show_search": True,
         "show_all_applications": False,

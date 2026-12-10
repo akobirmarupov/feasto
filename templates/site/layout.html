@@ -1,0 +1,22 @@
+{% load static %}<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page_title %}{{ page_title }} · {% endif %}Joyband</title>
+<meta name="description" content="Joyband — O'zbekiston bo'ylab restoran va to'yxonalarni onlayn bron qiling.">
+<meta name="theme-color" content="#0B3B2E">
+<script>try{if(localStorage.getItem("joyband.theme")==="dark")document.documentElement.classList.add("joy-dark")}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="{% static 'images/joyband-app-icon.svg' %}">
+<link rel="apple-touch-icon" href="{% static 'images/pwa/apple-touch-icon.png' %}">
+<link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+<link rel="stylesheet" href="{% static 'site/site.css' %}?v={{ asset_version }}">
+</head>
+<body class="{{ body_class }}" data-page="{{ page_name }}">
+<div class="frame-d">{% include desktop_frame %}</div>
+{% if mobile_frame %}<div class="frame-m">{% include mobile_frame %}</div>{% endif %}
+<script src="{% static 'site/site.js' %}?v={{ asset_version }}"></script>
+<script type="module" src="{% static 'site/common.js' %}?v={{ asset_version }}"></script>
+{% if page_script %}<script type="module" src="{% static page_script %}?v={{ asset_version }}"></script>{% endif %}
+</body>
+</html>

@@ -123,7 +123,7 @@ def _download_avatar(url):
         return None
     try:
         sized = re.sub(r"=s\d+(-c)?$", f"=s{AVATAR_SIZE}-c", url)
-        request = Request(sized, headers={"User-Agent": "Feasto/1.0"})
+        request = Request(sized, headers={"User-Agent": "Joyband/1.0"})
         with urlopen(request, timeout=AVATAR_TIMEOUT) as response:
             return ContentFile(response.read())
     except Exception as error:

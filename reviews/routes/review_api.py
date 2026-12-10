@@ -1,3 +1,4 @@
+from common.cache import cache_public_get
 import logging
 
 from django.db import transaction
@@ -41,6 +42,7 @@ class BusinessReviewListAPIView(APIView):
     pagination_class = ReviewsPagination
 
     @extend_schema(responses=ReviewSerializer(many=True))
+    @cache_public_get(60)
     def get(self, request, business_id):
         if not Business.objects.filter(pk=business_id, is_visible=True).exists():
             raise NotFound("Biznes topilmadi.")

@@ -1,3 +1,4 @@
+from common.cache import cache_public_get
 import datetime
 import logging
 
@@ -56,6 +57,7 @@ class BusinessAvailabilityAPIView(APIView):
             OpenApiParameter("room", str, description="Xona UUID (restoran uchun)"),
         ],
     )
+    @cache_public_get(10)
     def get(self, request, business_id):
         if not Business.objects.filter(pk=business_id, is_visible=True).exists():
             raise NotFound("Biznes topilmadi.")
@@ -77,6 +79,7 @@ class RoomBusyHoursAPIView(APIView):
         responses=RoomBusyHoursSerializer,
         parameters=[OpenApiParameter("date", str, description="YYYY-MM-DD", required=True)],
     )
+    @cache_public_get(10)
     def get(self, request, room_id):
         date = _parse_date(request.GET.get("date"), required=True)
 
@@ -114,6 +117,7 @@ class HallBusyDatesAPIView(APIView):
         responses=HallBusyDatesSerializer,
         parameters=[OpenApiParameter("date_from", str), OpenApiParameter("date_to", str)],
     )
+    @cache_public_get(10)
     def get(self, request, hall_id):
         try:
             hall = Hall.objects.select_related("business").get(pk=hall_id)

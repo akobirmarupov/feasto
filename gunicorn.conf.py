@@ -3,14 +3,15 @@ import os
 
 bind = os.getenv("GUNICORN_BIND", "0.0.0.0:8000")
 
-workers = int(os.getenv("GUNICORN_WORKERS", str(multiprocessing.cpu_count() * 2 + 1)))
+workers = int(os.getenv("GUNICORN_WORKERS", str(min(multiprocessing.cpu_count() * 2 + 1, 17))))
 worker_class = "gthread"
-threads = int(os.getenv("GUNICORN_THREADS", "4"))
+threads = int(os.getenv("GUNICORN_THREADS", "8"))
 worker_connections = 1000
 
 timeout = 60
 graceful_timeout = 30
-keepalive = 5
+keepalive = 10
+backlog = 4096
 
 max_requests = 1000
 max_requests_jitter = 100

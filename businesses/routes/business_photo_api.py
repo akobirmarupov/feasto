@@ -1,3 +1,4 @@
+from common.cache import cache_public_get
 import logging
 
 from django.conf import settings
@@ -26,6 +27,7 @@ class BusinessPhotoListAPIView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(responses=BusinessPhotoSerializer(many=True))
+    @cache_public_get(120)
     def get(self, request, business_id):
         if not Business.objects.filter(pk=business_id, is_visible=True).exists():
             raise NotFound("Biznes topilmadi.")
@@ -38,6 +40,7 @@ class ShowcasePhotoListAPIView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(responses={200: None}, parameters=[OpenApiParameter("limit", int, description="1..120")])
+    @cache_public_get(120)
     def get(self, request):
         try:
             limit = int(request.GET.get("limit", 60) or 60)

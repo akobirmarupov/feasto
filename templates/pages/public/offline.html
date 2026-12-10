@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% comment %}
+  Internet uzilganda ko'rinadigan sahifa.
+
+  U service worker tomonidan OLDINDAN yuklab qo'yiladi, shuning uchun
+  qobiq (`layouts/public.html`) ishlatilmaydi: yon menyu va yuqori
+  panel mazmuni JS orqali serverdan keladi, tarmoqsiz esa ular bo'sh
+  qora joy bo'lib qolardi. Bu yerda hamma narsa sahifaning o'zida.
+{% endcomment %}
+
+{% block body %}
+<div class="offline-wrap">
+  <div class="offline-card">
+    <div class="offline-icon" aria-hidden="true"><svg class="ico" width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12a7 7 0 0 1 2-4.9M19 12a7 7 0 0 0-2-4.9"/><path d="M2.5 15a10.5 10.5 0 0 1 2.4-11M21.5 15a10.5 10.5 0 0 0-2.4-11"/><circle cx="12" cy="13.5" r="2.2"/><path d="M12 15.7V21"/></svg></div>
+
+    <h1 class="display h2">Internet yo'q</h1>
+    <p class="muted">
+      Qurilmangiz tarmoqqa ulanmagan. Wi-Fi yoki mobil internetni
+      yoqing va sahifani qayta yuklang.
+    </p>
+
+    <button class="btn btn-primary" type="button" onclick="location.reload()">
+      Qayta urinish
+    </button>
+
+    <p class="xs faint" style="margin-top:var(--sp-5)">
+      Joyband — restoran va to'yxonalarni onlayn bron qilish
+    </p>
+  </div>
+</div>
+{% endblock %}

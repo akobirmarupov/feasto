@@ -50,10 +50,10 @@ def shrink_uploaded_images(sender, instance, **kwargs):
         field_file = getattr(instance, field.name, None)
         if not field_file or getattr(field_file, "_committed", True):
             continue
-        if getattr(field_file, "_feasto_shrunk", False):
+        if getattr(field_file, "_joyband_shrunk", False):
             continue
         shrunk = shrink_image(field_file.file, field_file.name)
         if shrunk is None:
             continue
         field_file.file = shrunk
-        field_file._feasto_shrunk = True
+        field_file._joyband_shrunk = True

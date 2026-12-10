@@ -1,0 +1,27 @@
+{% extends "layouts/public.html" %}
+{% load static %}
+
+{% comment %}
+  Profil sahifasi uch qatlamdan iborat:
+
+    1. `profile-id`      — kim ekanligi: rasm, ism, nishonlar, amallar;
+    2. `profile-tabs`    — bo'limlar (gorizontal, telefonda suriladi);
+    3. `profile-content` — tanlangan bo'lim.
+
+  Ilgari bo'limlar chapdagi baland kartochkada turardi va uning ostida
+  katta bo'sh maydon qolardi — uch banddan iborat menyu uchun butun
+  ustunni band qilish isrof edi. Gorizontal tasma bir qatorda joylashadi
+  va telefonda ham aynan shu ko'rinishda qoladi.
+{% endcomment %}
+
+{% block content %}
+<div class="container section-sm profile-page">
+  <header class="profile-id" id="profile-id"></header>
+  <nav class="profile-tabs" id="profile-tabs" aria-label="Profil bo'limlari"></nav>
+  <div id="profile-content"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'js/pages/public/profile.js' %}?v={{ asset_version }}"></script>
+{% endblock %}

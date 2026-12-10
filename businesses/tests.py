@@ -635,6 +635,27 @@ class PublicBusinessListTests(TestCase):
         self.assertEqual(self.ids(self.anon.get(self.url, {"district": "yunusobod"})), [str(self.restaurant.id)])
         self.assertEqual(self.anon.get(self.url, {"type": "restaurant", "district": "Chilonzor"}).data["count"], 0)
 
+    def test_search_matches_description_and_dishes(self):
+        Business.objects.filter(pk=self.restaurant.pk).update(description="Terrasa va jonli musiqa")
+        RestaurantMenuItem.objects.create(business=self.restaurant, name="Toshkent palovi", price=50000)
+        self.assertEqual(self.ids(self.anon.get(self.url, {"search": "terrasa"})), [str(self.restaurant.id)])
+        self.assertEqual(self.ids(self.anon.get(self.url, {"search": "palov"})), [str(self.restaurant.id)])
+        self.assertEqual(self.anon.get(self.url, {"search": "palov chilonzor"}).data["count"], 0)
+
+    def test_ordering_by_rating(self):
+        Business.objects.filter(pk=self.venue.pk).update(rating_avg=4.9)
+        Business.objects.filter(pk=self.restaurant.pk).update(rating_avg=3.0)
+        self.assertEqual(self.ids(self.anon.get(self.url, {"ordering": "rating"})), [str(self.venue.id), str(self.restaurant.id)])
+        self.assertEqual(self.anon.get(self.url, {"ordering": "nonsense"}).status_code, 200)
+
+    def test_region_filter(self):
+        Business.objects.filter(pk=self.venue.pk).update(region="samarqand")
+        response = self.anon.get(self.url, {"region": "samarqand"})
+        self.assertEqual(self.ids(response), [str(self.venue.id)])
+        self.assertEqual(response.data["results"][0]["region_display"], "Samarqand")
+        self.assertEqual(self.ids(self.anon.get(self.url, {"region": "toshkent_sh"})), [str(self.restaurant.id)])
+        self.assertEqual(self.anon.get(self.url, {"region": "buxoro"}).data["count"], 0)
+
     def test_guests_filter(self):
         self.assertEqual(self.anon.get(self.url, {"guests": 10}).data["count"], 2)
         self.assertEqual(self.ids(self.anon.get(self.url, {"guests": 50})), [str(self.venue.id)])

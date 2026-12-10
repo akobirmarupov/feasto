@@ -1,3 +1,4 @@
+from common.cache import cache_public_get
 import logging
 
 from django.db import transaction
@@ -18,6 +19,7 @@ class PublicSettingsAPIView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(responses=PublicSettingsSerializer)
+    @cache_public_get(120)
     def get(self, request):
         from subscriptions.models import SubscriptionPlan
         from subscriptions.routes.serializers import SubscriptionPlanSerializer

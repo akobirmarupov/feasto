@@ -201,14 +201,14 @@ class PublicSettingsTests(TestCase):
 
     def test_public_settings_reflects_admin_patch(self):
         admin_client = auth_client(make_admin())
-        response = admin_client.patch(ADMIN_SETTINGS_URL, {"trial_days": 10, "admin_telegram_username": "feasto"}, format="json")
+        response = admin_client.patch(ADMIN_SETTINGS_URL, {"trial_days": 10, "admin_telegram_username": "joyband"}, format="json")
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["trial_days"], 10)
-        self.assertEqual(response.data["admin_telegram"], "@feasto")
+        self.assertEqual(response.data["admin_telegram"], "@joyband")
 
         public = APIClient().get(SETTINGS_URL)
         self.assertEqual(public.data["trial_days"], 10)
-        self.assertEqual(public.data["admin_telegram"], "@feasto")
+        self.assertEqual(public.data["admin_telegram"], "@joyband")
 
 
 class AdminSettingsTests(TestCase):
@@ -344,15 +344,15 @@ class FeedbackCreateTests(TestCase):
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(Feedback.objects.count(), 1)
 
-    def test_feedback_throttle_10_per_day(self):
+    def test_feedback_throttle_30_per_day(self):
         client = APIClient()
-        for _ in range(10):
+        for _ in range(30):
             response = client.post(FEEDBACK_URL, {"message": LONG_MESSAGE}, format="json")
             self.assertEqual(response.status_code, 201, response.data)
         response = client.post(FEEDBACK_URL, {"message": LONG_MESSAGE}, format="json")
         self.assertEqual(response.status_code, 429, response.data)
         self.assertEqual(response.data["error"]["code"], "too_many_requests")
-        self.assertEqual(Feedback.objects.count(), 10)
+        self.assertEqual(Feedback.objects.count(), 30)
 
 
 class FeedbackModelTests(TestCase):
@@ -903,7 +903,7 @@ class ThrottleTests(TestCase):
 
     def test_rates_from_settings(self):
         self.assertEqual(LoginThrottle().get_rate(), "10/min")
-        self.assertEqual(FeedbackThrottle().get_rate(), "10/day")
+        self.assertEqual(FeedbackThrottle().get_rate(), "30/day")
         self.assertEqual(FeedbackThrottle.scope, "feedback")
         self.assertEqual(LoginThrottle.scope, "login")
 
@@ -1023,3 +1023,38 @@ class CeleryHeartbeatTests(TestCase):
         response = APIClient().get("/api/health/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["checks"]["celery"], "ok")
+
+
+class FixedWindowThrottleTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def _throttle(self, rate):
+        from common.throttles import BurstAnonThrottle
+
+        throttle = BurstAnonThrottle()
+        throttle.rate = rate
+        throttle.num_requests, throttle.duration = throttle.parse_rate(rate)
+        return throttle
+
+    def test_allows_up_to_limit_then_blocks(self):
+        request = Request(APIRequestFactory().get("/api/businesses/", REMOTE_ADDR="10.0.0.1"))
+        throttle = self._throttle("3/min")
+        results = [throttle.allow_request(request, None) for _ in range(5)]
+        self.assertEqual(results, [True, True, True, False, False])
+        self.assertGreaterEqual(throttle.wait(), 1)
+
+    def test_clients_are_counted_separately(self):
+        throttle = self._throttle("1/min")
+        first = Request(APIRequestFactory().get("/", REMOTE_ADDR="10.0.0.1"))
+        second = Request(APIRequestFactory().get("/", REMOTE_ADDR="10.0.0.2"))
+        self.assertTrue(throttle.allow_request(first, None))
+        self.assertFalse(throttle.allow_request(first, None))
+        self.assertTrue(throttle.allow_request(second, None))
+
+    def test_forwarded_for_uses_last_proxy_hop(self):
+        throttle = self._throttle("1/min")
+        spoofed = Request(APIRequestFactory().get("/", REMOTE_ADDR="172.18.0.5", HTTP_X_FORWARDED_FOR="1.1.1.1, 203.0.113.7"))
+        same_client = Request(APIRequestFactory().get("/", REMOTE_ADDR="172.18.0.5", HTTP_X_FORWARDED_FOR="9.9.9.9, 203.0.113.7"))
+        self.assertTrue(throttle.allow_request(spoofed, None))
+        self.assertFalse(throttle.allow_request(same_client, None))

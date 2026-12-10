@@ -1,3 +1,4 @@
+from common.cache import cache_public_get
 import logging
 
 from django.db import transaction
@@ -30,6 +31,7 @@ class BusinessVenueMenuAPIView(APIView):
     pagination_class = StandardResultsPagination
 
     @extend_schema(responses=VenueMenuItemSerializer(many=True))
+    @cache_public_get(120)
     def get(self, request, business_id):
         if not Business.objects.filter(pk=business_id, is_visible=True).exists():
             raise NotFound("Biznes topilmadi.")
@@ -54,6 +56,7 @@ class ShowcaseVenueMenuAPIView(APIView):
     pagination_class = StandardResultsPagination
 
     @extend_schema(responses=ShowcaseVenueMenuItemSerializer(many=True))
+    @cache_public_get(120)
     def get(self, request):
         cheapest = (
             VenuePricing.objects.filter(business=OuterRef("business_id"))

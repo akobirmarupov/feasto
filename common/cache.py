@@ -38,3 +38,30 @@ def cached_response(key: str, ttl: int, producer):
     value = producer()
     cache.set(key, value, ttl)
     return value
+
+
+def cache_public_get(ttl: int, prefix: str = "pub"):
+    import json
+    from functools import wraps
+
+    from django.core.serializers.json import DjangoJSONEncoder
+    from rest_framework.response import Response
+
+    def decorator(method):
+        @wraps(method)
+        def wrapper(self, request, *args, **kwargs):
+            key = build_cache_key(prefix, request.path, sorted(request.GET.items()))
+            cached = cache.get(key)
+            if cached is not None:
+                return Response(cached)
+            response = method(self, request, *args, **kwargs)
+            if response.status_code == 200:
+                try:
+                    cache.set(key, json.loads(json.dumps(response.data, cls=DjangoJSONEncoder)), ttl)
+                except (TypeError, ValueError):
+                    logger.warning(f"Javobni keshlab bo'lmadi: {request.path}")
+            return response
+
+        return wrapper
+
+    return decorator

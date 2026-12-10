@@ -1,0 +1,51 @@
+{% load static %}<!DOCTYPE html>
+<html lang="uz">
+<head>
+  {% include "partials/theme_boot.html" %}
+  {% include "partials/head.html" %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{{ body_class }}">
+
+  {% comment %}
+    Kirish pardasi. CSS o'zi ko'taradi (`_intro.css`), ya'ni skript
+    yuklanmasa ham sayt ochiq qoladi. Seansda bir marta ko'rinadi —
+    bayrog'i yuqoridagi `theme_boot` da qo'yiladi.
+  {% endcomment %}
+  <div class="intro" aria-hidden="true">
+    <span class="intro-mark">
+      <img src="{% static 'images/brand/joyband-mark.svg' %}" alt="" width="64" height="64">
+    </span>
+    <span class="intro-word">joyband</span>
+  </div>
+
+  {% block body %}{% endblock %}
+
+  <div id="toast-root"></div>
+
+  {# Har bir sahifa o'z modulini shu blokda ulaydi #}
+  {% block scripts %}{% endblock %}
+
+  {% comment %}
+    Telefonga o'rnatish, oflayn rejim va tashrifdan keyingi sharh
+    so'rovi — HAMMA sahifada bir xil ishlaydi.
+
+    Sharh so'rovi shu yerda, chunki u sahifaga bog'liq emas: odam
+    saytning qayeriga kirsa ham, vaqti tugagan broni bo'lsa savol
+    beriladi. Modulning o'zi tekshiradi — kirmagan foydalanuvchida
+    yoki sharh kutayotgan bron bo'lmasa hech narsa qilmaydi.
+
+    IZOH TURI MUHIM: `{# ... #}` faqat BIR QATORLI izoh. Django
+    shablon lekseri uni qator oxiridan narida qidirmaydi, shuning
+    uchun ko'p qatorli `{# #}` umuman izoh deb tanilmay, sahifaning
+    pastida MATN bo'lib chiqib qolardi. Ko'p qatorli izoh uchun
+    faqat `{% comment %}` ishlaydi.
+  {% endcomment %}
+  <script type="module">
+    import { initPwa } from "{% static 'js/core/pwa.js' %}?v={{ asset_version }}";
+    import { initReviewPrompt } from "{% static 'js/components/review-prompt.js' %}?v={{ asset_version }}";
+    initPwa();
+    initReviewPrompt();
+  </script>
+</body>
+</html>

@@ -105,12 +105,20 @@ def annotated_business_queryset():
             ),
         )
         .only(
-            "id", "name", "business_type", "address", "district",
+            "id", "name", "business_type", "address", "region", "district",
             "latitude", "longitude", "map_link", "description", "cover_photo",
             "cuisine", "open_time", "close_time", "rating_avg", "reviews_count",
             "rating_points", "rank", "created_at",
         )
     )
+
+
+SORTS = {
+    "rating": ("-rating_avg", "-reviews_count"),
+    "reviews": ("-reviews_count",),
+    "new": ("-created_at",),
+    "price": (F("min_day_price").asc(nulls_last=True),),
+}
 
 
 class BusinessListAPIView(APIView):
@@ -126,6 +134,7 @@ class BusinessListAPIView(APIView):
             OpenApiParameter("type", str, description="restaurant | venue"),
             OpenApiParameter("search", str, description="Nom, manzil yoki tuman"),
             OpenApiParameter("district", str),
+            OpenApiParameter("region", str, description="Viloyat kodi, masalan: samarqand"),
             OpenApiParameter("cuisine", str, description="milliy | yevropa | fusion | ..."),
             OpenApiParameter("min_rating", float),
             OpenApiParameter("guests", int, description="Mehmonlar soni — sig'imi yetadiganlar"),
@@ -133,6 +142,7 @@ class BusinessListAPIView(APIView):
             OpenApiParameter("lng", float),
             OpenApiParameter("radius_km", float, description=f"1..{MAX_RADIUS_KM}"),
             OpenApiParameter("date", str, description="YYYY-MM-DD"),
+            OpenApiParameter("ordering", str, description="rating | reviews | new"),
         ],
     )
     def get(self, request):
@@ -174,7 +184,8 @@ class BusinessListAPIView(APIView):
         paginator = self.pagination_class()
 
         if geo is None:
-            queryset = queryset.order_by(*RANKED_ORDER)
+            ordering = SORTS.get(request.GET.get("ordering", ""), ())
+            queryset = queryset.order_by(*ordering, *RANKED_ORDER)
             page = paginator.paginate_queryset(queryset, request, view=self)
             return paginator.get_paginated_response(
                 BusinessListSerializer(page, many=True, context={"request": request}).data
@@ -354,7 +365,7 @@ class AdminBusinessCreateAPIView(APIView):
 
 class AdminBusinessDetailAPIView(APIView):
     permission_classes = [IsSuperAdmin]
-    EDITABLE_FIELDS = {"name", "business_type", "address", "district", "is_visible", "telegram_username", "map_link"}
+    EDITABLE_FIELDS = {"name", "business_type", "address", "region", "district", "is_visible", "telegram_username", "map_link"}
 
     def get_object(self, pk):
         try:

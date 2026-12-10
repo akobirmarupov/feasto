@@ -1,0 +1,249 @@
+/* ===================================================================
+   Biznes detal sahifasi — galereya.
+
+   Joyning BARCHA suratlari bitta katta kadrda navbat bilan aylanadi,
+   pastda esa kichik nishonlar. Ilgari bitta katta + ikkita kichik rasm
+   qotirilgan edi va uchinchisidan keyingilari umuman ko'rinmasdi.
+
+   Rasm sifati: `object-fit: cover` kadrni to'ldiradi, lekin sifat
+   MANBAGA bog'liq — kichik surat kattalashtirilsa xira chiqadi.
+   Shuning uchun sahna balandligi cheklangan (aspect-ratio 16/9) va
+   suratlar zarur bo'lganidan ortiq cho'zilmaydi.
+   =================================================================== */
+.detail-hero { position: relative; }
+
+.detail-gallery { display: flex; flex-direction: column; gap: var(--sp-2); }
+.detail-gallery .stage {
+  position: relative; overflow: hidden;
+  aspect-ratio: 16 / 9; max-height: 480px;
+  border-radius: var(--radius-l);
+  background: var(--surface-2);
+}
+.detail-gallery .stage img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity .55s ease;
+}
+.detail-gallery .stage img.active { opacity: 1; }
+
+.detail-gallery .g-nav {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  /* Rasm ustidagi parda — tema tokeni emas: foni surat, ya'ni u har
+     doim nomalum rangda. Shuning uchun parda ham, matn ham qattiq. */
+  background: rgba(10, 17, 28, .55); color: var(--white); font-size: var(--fs-xl); line-height: 1;
+  backdrop-filter: blur(4px);
+  transition: background var(--transition);
+}
+.detail-gallery .g-nav:hover { background: rgba(10, 17, 28, .82); }
+.detail-gallery .g-nav.prev { left: var(--sp-3); }
+.detail-gallery .g-nav.next { right: var(--sp-3); }
+.detail-gallery .g-count {
+  position: absolute; right: var(--sp-4); bottom: var(--sp-4); z-index: 2;
+  padding: var(--sp-1) var(--sp-3); border-radius: var(--radius-pill);
+  background: rgba(10, 17, 28, .60); color: var(--white);
+  font-size: var(--fs-xs); font-variant-numeric: tabular-nums;
+}
+
+.detail-gallery .thumbs {
+  display: flex; gap: var(--sp-2); overflow-x: auto; padding-bottom: var(--sp-1);
+  scrollbar-width: thin;
+}
+.detail-gallery .thumb {
+  flex: 0 0 auto; width: 92px; aspect-ratio: 4 / 3;
+  border-radius: var(--radius-s); overflow: hidden;
+  border: 2px solid transparent; opacity: .6;
+  transition: opacity var(--transition), border-color var(--transition);
+}
+.detail-gallery .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.detail-gallery .thumb:hover { opacity: 1; }
+.detail-gallery .thumb.active { opacity: 1; border-color: var(--gold-500); }
+
+@media (max-width: 780px) {
+  .detail-gallery .stage { aspect-ratio: 4 / 3; }
+  .detail-gallery .thumb { width: 72px; }
+}
+
+.detail-title { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-6); flex-wrap: wrap; margin-block: var(--sp-6) var(--sp-4); }
+.detail-meta { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; color: var(--ink-soft); font-size: var(--fs-sm); }
+
+/* Sarlavha ostidagi "Yo'nalish" havolasi — qatordagi qolgan yozuvlar
+   bilan bir xil o'lchamda, lekin bosilishi bilinib tursin. */
+.detail-meta .meta-link {
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  color: var(--theme-accent); font-weight: 700; text-decoration: none;
+  border-bottom: 1px solid transparent; transition: border-color var(--transition);
+}
+.detail-meta .meta-link:hover { border-bottom-color: currentColor; }
+.detail-meta .meta-link svg { flex-shrink: 0; }
+
+.tabs { display: flex; gap: var(--sp-1); border-bottom: 1px solid var(--line); margin-bottom: var(--sp-6); overflow-x: auto; }
+.tab {
+  padding: var(--sp-3) var(--sp-5); font-weight: 700; font-size: var(--fs-sm); color: var(--ink-soft);
+  border-bottom: 3px solid transparent; white-space: nowrap;
+}
+/* Rang `--emerald-800` edi va TUNGI REJIMDA butunlay buzilardi: bu
+   token tungi blokda qayta belgilanmaydi, ya'ni #0C4438 bo'lib qoladi
+   va qorong'i yuzada atigi 1.6 kontrast beradi — faol bo'lim yozuvi
+   deyarli ko'rinmasdi. `--theme-accent` ikkala temada ham almashadi
+   (kunduzi 4.95, tunda 6.1) va panel rangiga ham moslashadi. */
+.tab.active { color: var(--theme-accent); border-bottom-color: var(--theme-accent); }
+
+/* Xona/zal kartochkasidagi "Band qilish" tugmasi.
+
+   `margin-top: auto` — tugma kartochkaning ENG PASTIGA yopishadi.
+   Bir qatordagi kartochkalar to'rda teng balandlikda bo'ladi, lekin
+   ichidagi ma'lumot har xil: bir zalda ijara narxi bor, ikkinchisida
+   yo'q. Usiz tugmalar turli balandlikda turib, ro'yxat qiyshiq
+   ko'rinardi.
+
+   Ilgari bu qiymat tugmaning O'ZIDA `style="margin-top:..."` bo'lib
+   turardi va inline uslub har qanday CSS qoidasini bosib ketardi. */
+.grid-auto > .card { display: flex; flex-direction: column; }
+.grid-auto > .card > .card-body { flex: 1; }
+.card-body > .book-btn { margin-top: auto; }
+
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--sp-4); }
+.menu-item { border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; background: var(--surface); position: relative; }
+.menu-item img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; background: var(--surface-2); }
+.menu-item .body { padding: var(--sp-3); display: flex; flex-direction: column; gap: 2px; }
+.menu-item.selectable { cursor: pointer; transition: all var(--transition); }
+.menu-item.selectable:hover { border-color: var(--theme-accent); }
+.menu-item.checked { border-color: var(--theme-accent); box-shadow: 0 0 0 2px var(--theme-accent-dim); }
+.menu-item .check {
+  position: absolute; top: var(--sp-2); right: var(--sp-2);
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--theme-accent); color: var(--on-accent);
+  display: none; place-items: center; font-size: var(--fs-sm); font-weight: 800;
+}
+.menu-item.checked .check { display: grid; }
+
+/* Soat gridi — bron oynasi */
+.hour-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; margin-bottom: var(--sp-3); }
+.hour-cell {
+  padding: var(--sp-3) var(--sp-1); border-radius: var(--radius-s); text-align: center;
+  font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--line); background: var(--surface); cursor: pointer;
+  transition: all var(--transition);
+}
+.hour-cell.free:hover { border-color: var(--theme-accent); color: var(--theme-accent); }
+.hour-cell.sel { background: var(--theme-accent); border-color: var(--theme-accent); color: var(--on-accent); }
+.hour-cell.busy { background: var(--danger-dim); border-color: var(--danger-dim); color: var(--danger); cursor: not-allowed; }
+.hour-legend { display: flex; gap: var(--sp-4); flex-wrap: wrap; font-size: var(--fs-xs); color: var(--ink-soft); margin-bottom: var(--sp-2); }
+.hour-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: var(--sp-1); vertical-align: -1px; }
+.hour-legend .l-free { background: var(--surface); border: 1.5px solid var(--line); }
+.hour-legend .l-sel  { background: var(--theme-accent); }
+.hour-legend .l-busy { background: var(--danger-dim); border: 1.5px solid var(--danger); }
+
+/* Matn ichidagi tugma — havolaga o'xshaydi, lekin <button> */
+.link-btn {
+  color: var(--theme-accent); font-weight: 700; text-decoration: underline;
+  font-size: inherit; background: none; padding: 0;
+}
+
+/* Taom soni tanlash (to'yxona) */
+.dish-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
+.dish-chip {
+  padding: var(--sp-3); border-radius: var(--radius-m); text-align: center;
+  border: 1.5px solid var(--line); background: var(--surface); cursor: pointer;
+  transition: all var(--transition);
+}
+.dish-chip:hover { border-color: var(--theme-accent); }
+.dish-chip.active { border-color: var(--theme-accent); background: var(--theme-accent-dim); }
+.dish-chip .p { font-size: var(--fs-xs); color: var(--ink-soft); margin-top: 2px; }
+
+.review { border-bottom: 1px solid var(--line-soft); padding-block: var(--sp-4); }
+.review:last-child { border-bottom: 0; }
+.review-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.review-user { display: flex; align-items: center; gap: var(--sp-2); font-weight: 700; font-size: var(--fs-sm); }
+
+/* ===================================================================
+   Joyning kichik profil kartochkasi.
+
+   Katta ekranda tablar yonida (o'ngda) yopishib turadi, mobilda esa
+   pastga tushadi. Foydalanuvchi menyuni ko'rib turib ham "bu qayerda
+   va qanday bog'lanaman?" degan savolga javob topadi.
+   =================================================================== */
+.detail-split {
+  display: grid; grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--sp-8); align-items: start;
+  margin-top: var(--sp-8);
+}
+@media (max-width: 1000px) {
+  .detail-split { grid-template-columns: 1fr; gap: var(--sp-6); }
+}
+
+.biz-profile {
+  /* 62 px qo'lda yozilgan edi — bu yuqori panelning balandligi, ya'ni
+     `--topbar-h` ning nusxasi. Panel balandligi o'zgarsa (telefonda
+     52 px) yopishgan kartochka noto'g'ri joyda to'xtardi. */
+  position: sticky; top: calc(var(--topbar-h) + var(--sp-4));
+  display: flex; flex-direction: column; gap: var(--sp-4);
+  padding: var(--sp-5);
+  border: 1px solid var(--line); border-radius: var(--radius-l);
+  background: var(--surface); box-shadow: var(--shadow-sm);
+}
+@media (max-width: 1000px) { .biz-profile { position: static; } }
+
+.biz-profile-head { display: flex; align-items: center; gap: var(--sp-3); }
+.biz-profile-head img {
+  width: 56px; height: 56px; flex-shrink: 0;
+  border-radius: var(--radius-m); object-fit: cover;
+  border: 1px solid var(--line); background: var(--surface-2);
+}
+.biz-profile-head b {
+  font-size: var(--fs-md); color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.biz-profile-head .rating { display: flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-xs); }
+
+.biz-profile-label {
+  font-size: var(--fs-2xs); font-weight: 800; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--ink-faint);
+}
+
+/* Faktlar ro'yxati: chapda nima, o'ngda qiymati */
+.biz-facts {
+  display: flex; flex-direction: column; gap: var(--sp-3);
+  padding-top: var(--sp-4); border-top: 1px solid var(--line-soft);
+}
+.biz-facts > div { display: flex; flex-direction: column; gap: 2px; }
+.biz-facts dt { font-size: var(--fs-xs); color: var(--ink-faint); }
+.biz-facts dd { margin: 0; font-size: var(--fs-sm); color: var(--ink); }
+
+/* --- ochiq aloqa --- */
+.biz-contacts { display: flex; flex-direction: column; gap: var(--sp-2); }
+.biz-contact {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3); border-radius: var(--radius-m);
+  border: 1px solid var(--line); background: var(--surface-2);
+  transition: border-color var(--transition), transform var(--transition);
+}
+.biz-contact:hover { border-color: var(--theme-accent); transform: translateX(2px); }
+.biz-contact .ic { font-size: var(--fs-md); flex-shrink: 0; }
+.biz-contact b { display: block; font-size: var(--fs-sm); color: var(--ink); }
+.biz-contact .small { display: block; color: var(--ink-faint); font-size: var(--fs-xs); }
+/* TELEGRAM rangi — brend belgisi (`_modal.css` dagi `.tg-line` bilan
+   bir xil), tokenga o'tkazilmaydi va temaga qarab o'zgarmaydi. */
+.biz-contact.tg { background: linear-gradient(120deg, #1B7FA8 0%, #2AA0CC 100%); border-color: transparent; }
+.biz-contact.tg b, .biz-contact.tg .small { color: var(--white); }
+.biz-contact.tg .small { color: rgba(255, 255, 255, .82); }
+
+/* --- yopiq aloqa (kirmagan foydalanuvchi) --- */
+.biz-locked {
+  position: relative;
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-4); border-radius: var(--radius-m);
+  border: 1px dashed var(--gold-500);
+  background: var(--gold-100);
+  color: var(--ink);
+  transition: background var(--transition);
+}
+:root[data-theme="dark"] .biz-locked,
+:root:not([data-theme="light"]) .biz-locked { background: var(--surface-2); }
+.biz-locked:hover { background: var(--surface); }
+.biz-locked .ic { font-size: var(--fs-lg); flex-shrink: 0; }
+.biz-locked b { display: block; font-size: var(--fs-sm); }
+.biz-locked .small { display: block; color: var(--ink-soft); font-size: var(--fs-xs); margin-top: 2px; }
+.biz-locked .go { margin-left: auto; color: var(--gold-ink); font-weight: 800; }

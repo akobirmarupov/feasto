@@ -1,19 +1,45 @@
-from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle,UserRateThrottle
+import time
+
+from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle, UserRateThrottle
 
 
-class BurstUserThrottle(UserRateThrottle):
+class FixedWindowMixin:
+    def allow_request(self, request, view):
+        if self.rate is None:
+            return True
+        self.key = self.get_cache_key(request, view)
+        if self.key is None:
+            return True
+        now = int(time.time())
+        window = now // self.duration
+        self.window_ends = (window + 1) * self.duration
+        key = f"{self.key}:{window}"
+        if self.cache.add(key, 1, self.duration + 5):
+            return True
+        try:
+            count = self.cache.incr(key)
+        except ValueError:
+            self.cache.set(key, 1, self.duration + 5)
+            return True
+        return count <= self.num_requests
+
+    def wait(self):
+        return max(1, self.window_ends - int(time.time()))
+
+
+class BurstUserThrottle(FixedWindowMixin, UserRateThrottle):
     scope = "burst_user"
 
 
-class SustainedUserThrottle(UserRateThrottle):
+class SustainedUserThrottle(FixedWindowMixin, UserRateThrottle):
     scope = "sustained_user"
 
 
-class BurstAnonThrottle(AnonRateThrottle):
+class BurstAnonThrottle(FixedWindowMixin, AnonRateThrottle):
     scope = "burst_anon"
 
 
-class SustainedAnonThrottle(AnonRateThrottle):
+class SustainedAnonThrottle(FixedWindowMixin, AnonRateThrottle):
     scope = "sustained_anon"
 
 

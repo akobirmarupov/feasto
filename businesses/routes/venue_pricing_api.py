@@ -1,3 +1,4 @@
+from common.cache import cache_public_get
 import logging
 
 from django.db import transaction
@@ -22,6 +23,7 @@ class BusinessPricingListAPIView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(responses=VenuePricingSerializer(many=True))
+    @cache_public_get(120)
     def get(self, request, business_id):
         if not Business.objects.filter(pk=business_id, is_visible=True, business_type=Business.TYPE_VENUE).exists():
             raise NotFound("To'yxona topilmadi.")

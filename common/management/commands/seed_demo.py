@@ -192,9 +192,9 @@ class Command(BaseCommand):
 
     def _content(self):
         Banner.objects.create(
-            title_uz="Feasto — restoran va to'yxonalarni bron qiling",
-            title_ru="Feasto — бронируйте рестораны и залы",
-            title_en="Feasto — book restaurants and venues",
+            title_uz="Joyband — restoran va to'yxonalarni bron qiling",
+            title_ru="Joyband — бронируйте рестораны и залы",
+            title_en="Joyband — book restaurants and venues",
             subtitle_uz="Yaqin atrofdagi joylarni toping va bir necha soniyada bron qiling.",
             cta_label_uz="Boshlash", cta_url="/", placement=Banner.PLACEMENT_HERO,
         )

@@ -1,4 +1,4 @@
-# Feasto API — frontend uchun qo'llanma
+# Joyband API — frontend uchun qo'llanma
 
 Bazaviy manzil: `https://<api-domen>/api/`. Interaktiv sxema: `/swagger/` (barcha maydonlar, misollar).
 Bu hujjat sxemada yo'q narsalarni tushuntiradi: oqimlar, xato kodlari, formatlar, ruxsatlar.

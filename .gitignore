@@ -26,3 +26,7 @@ deploy/nginx/certbot/www/*
 celerybeat-schedule
 celerybeat-schedule.*
 celerybeat.pid
+
+tools/figma/file.json
+tools/figma/svg/
+tools/figma/img/

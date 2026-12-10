@@ -552,7 +552,7 @@ class RestaurantReservationCreateTests(RestaurantMixin, TestCase):
     def test_platform_admin_telegram_fallback(self):
         r = self.book()
         self.assertEqual(r.status_code, 201, r.data)
-        self.assertEqual(r.data["admin_telegram"], "@akobir_marupov")
+        self.assertEqual(r.data["admin_telegram"], "@upnur_soft")
 
     def test_notification_to_owner_on_create(self):
         before = Notification.objects.filter(user=self.owner, kind=Notification.KIND_RESERVATION).count()

@@ -1,0 +1,40 @@
+html:not(.dark) body {
+    background-color: #F8F5EF !important;
+}
+
+img[src*="joyband-logo"] {
+    height: 34px !important;
+    width: auto !important;
+}
+
+img[src*="joyband-mark"] {
+    height: 38px !important;
+    width: auto !important;
+}
+
+h1 {
+    font-family: "Liberation Serif", "Times New Roman", Georgia, serif !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+}
+
+html:not(.dark) table thead th {
+    border-bottom: 2px solid #0B3B2E !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+    border-color: #0B3B2E !important;
+    box-shadow: 0 0 0 2px rgba(11, 59, 46, 0.25) !important;
+    outline: none !important;
+}
+
+html:not(.dark) #page {
+    background-color: #F8F5EF !important;
+}
+
+img.joyband-login-logo {
+    height: 56px !important;
+    margin-bottom: 28px;
+}

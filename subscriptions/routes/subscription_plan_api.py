@@ -1,3 +1,4 @@
+from common.cache import cache_public_get
 import logging
 
 from django.db import transaction
@@ -26,6 +27,7 @@ class SubscriptionPlanListAPIView(APIView):
     queryset = SubscriptionPlan.objects.none()
 
     @extend_schema(responses=SubscriptionPlanSerializer(many=True))
+    @cache_public_get(300)
     def get(self, request):
         queryset = SubscriptionPlan.objects.all().order_by("business_type", "duration_months")
         queryset = SubscriptionPlanFilter(request.GET, queryset=queryset).qs

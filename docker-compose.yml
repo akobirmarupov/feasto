@@ -3,6 +3,15 @@
 # (bind mount + ochiq portlar). Serverda override QO'SHILMASLIGI kerak:
 #   docker compose -f docker-compose.yml up -d
 
+name: joyband
+
+x-docker-env: &docker-env
+  DB_HOST: db
+  DB_PORT: "5432"
+  REDIS_URL: redis://redis:6379/1
+  CELERY_BROKER_URL: redis://redis:6379/2
+  CELERY_RESULT_BACKEND: redis://redis:6379/3
+
 services:
 
   # --- Django ilovasi ---
@@ -11,6 +20,7 @@ services:
     # command berilmagan — Dockerfile dagi CMD (gunicorn) ishlatiladi.
     # Migratsiya va collectstatic FAQAT shu konteynerda bajariladi.
     environment:
+      <<: *docker-env
       RUN_MIGRATIONS: "1"
     volumes:
       - static_volume:/app/staticfiles
@@ -30,6 +40,16 @@ services:
   # --- PostgreSQL ma'lumotlar bazasi ---
   db:
     image: postgres:16-alpine
+    command: >
+      postgres
+      -c max_connections=${PG_MAX_CONNECTIONS:-300}
+      -c shared_buffers=${PG_SHARED_BUFFERS:-512MB}
+      -c effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-1536MB}
+      -c work_mem=8MB
+      -c maintenance_work_mem=128MB
+      -c random_page_cost=1.1
+      -c log_min_duration_statement=500
+    shm_size: 256mb
     volumes:
       - postgres_data:/var/lib/postgresql/data/
     environment:
@@ -47,7 +67,7 @@ services:
   # --- Redis (kesh, sessiya va Celery broker) ---
   redis:
     image: redis:7-alpine
-    command: redis-server --appendonly yes
+    command: redis-server --appendonly yes --maxmemory ${REDIS_MAXMEMORY:-512mb} --maxmemory-policy volatile-lru
     volumes:
       - redis_data:/data
     healthcheck:
@@ -60,7 +80,8 @@ services:
   # --- Celery worker ---
   celery:
     build: .
-    command: celery -A config worker -l info
+    command: celery -A config worker -l info --concurrency=${CELERY_CONCURRENCY:-4} --max-tasks-per-child=500
+    environment: *docker-env
     # Image dagi HEALTHCHECK HTTP port 8000 ni tekshiradi — worker veb-server
     # emas, shuning uchun o'chiriladi. Worker va beat tirikligini /api/health/
     # dagi "celery" maydoni ko'rsatadi (heartbeat beat yuboradi, worker bajaradi).
@@ -84,6 +105,7 @@ services:
   celery-beat:
     build: .
     command: celery -A config beat -l info
+    environment: *docker-env
     healthcheck:
       disable: true
     volumes:

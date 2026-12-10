@@ -1,3 +1,4 @@
+from common.cache import cache_public_get
 import logging
 
 from django.db import transaction
@@ -33,6 +34,7 @@ class NewsListAPIView(APIView):
             OpenApiParameter("lang", str, description="uz | ru | en"),
         ],
     )
+    @cache_public_get(120)
     def get(self, request):
         queryset = News.objects.live().order_by("-is_pinned", "order", "-created_at")
         category = request.GET.get("category")

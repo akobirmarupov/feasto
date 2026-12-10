@@ -48,10 +48,10 @@ class HallInline(TabularInline):
 @admin.register(Business)
 class BusinessAdmin(ModelAdmin):
     list_display = (
-        "name", "business_type", "district", "owner", "is_visible",
+        "name", "business_type", "region", "district", "owner", "is_visible",
         "telegram_username", "rating_avg", "reviews_count",
     )
-    list_filter = ("business_type", "is_visible", "district", "cuisine")
+    list_filter = ("business_type", "is_visible", "region", "district", "cuisine")
     search_fields = ("name", "address", "district", "owner__username", "owner__full_name")
     readonly_fields = ("rating_avg", "reviews_count", "map_preview")
     list_select_related = ("owner",)

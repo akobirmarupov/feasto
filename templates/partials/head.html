@@ -1,0 +1,45 @@
+{% load static %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0B3B2E">
+<meta name="description" content="Joyband — Toshkentdagi restoran va to'yxonalarni onlayn qidiring, bo'sh vaqtni ko'ring va bir necha bosishda bron qiling.">
+
+<title>{% if page_title %}{{ page_title }} · {% endif %}Joyband</title>
+
+<link rel="icon" href="{% static 'images/logo.png' %}">
+
+{% comment %}
+  TELEFONGA O'RNATISH.
+
+  `manifest` — Android'ga ilovaning nomi, ikonkasi va rangini aytadi;
+  usiz "Bosh ekranga qo'shish" oddiy yorliq yasaydi, ilova emas.
+
+  iOS bu maydonlarning ko'pini o'qimaydi, shuning uchun unga alohida
+  `apple-*` teglari kerak — aks holda ikonka o'rniga ekran surati
+  qo'yiladi va sahifa Safari oynasida ochilaveradi.
+{% endcomment %}
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="{% static 'images/pwa/apple-touch-icon.png' %}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Joyband">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+
+{% comment %}
+  Uslublar ro'yxati `web/context_processors.py` da (STYLESHEETS) — tartibi
+  bilan birga. Har bir manzilga `?v=` belgisi qo'shiladi: fayl o'zgarsa
+  belgi ham o'zgaradi va brauzer yangisini oladi.
+
+  Nega bitta `main.css` + `@import` emas: `@import` qilingan fayllar
+  sahifadan alohida keshlanadi va versiya belgisi ularga o'tmaydi —
+  aynan shuning uchun CSS eskirib, sahifa buzilgandek ko'rinardi.
+  Qo'shimcha yutuq: alohida `<link>` teglari parallel yuklanadi.
+{% endcomment %}
+{% for sheet in stylesheets %}
+<link rel="stylesheet" href="{% static sheet %}?v={{ asset_version }}">
+{% endfor %}

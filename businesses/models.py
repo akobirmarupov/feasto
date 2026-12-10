@@ -57,6 +57,23 @@ class Business(BaseModel):
         (TYPE_VENUE, "To'yxona"),
     )
 
+    REGION_CHOICES = (
+        ("toshkent_sh", "Toshkent shahri"),
+        ("toshkent_v", "Toshkent viloyati"),
+        ("andijon", "Andijon"),
+        ("buxoro", "Buxoro"),
+        ("fargona", "Farg'ona"),
+        ("jizzax", "Jizzax"),
+        ("xorazm", "Xorazm"),
+        ("namangan", "Namangan"),
+        ("navoiy", "Navoiy"),
+        ("qashqadaryo", "Qashqadaryo"),
+        ("qoraqalpogiston", "Qoraqalpog'iston"),
+        ("samarqand", "Samarqand"),
+        ("sirdaryo", "Sirdaryo"),
+        ("surxondaryo", "Surxondaryo"),
+    )
+
     CUISINE_CHOICES = (
         ("milliy", "Milliy taomlar"),
         ("yevropa", "Yevropa oshxonasi"),
@@ -71,6 +88,9 @@ class Business(BaseModel):
     name = models.CharField(max_length=200, db_index=True)
     business_type = models.CharField(max_length=15, choices=TYPE_CHOICES, db_index=True)
     address = models.CharField(max_length=255, blank=True)
+    region = models.CharField(
+        max_length=20, choices=REGION_CHOICES, default="toshkent_sh", db_index=True,
+        verbose_name="Viloyat", help_text="Joy qaysi viloyat yoki shaharda joylashgan.",)
     district = models.CharField(
         max_length=100, blank=True, db_index=True,
         help_text="Tuman — qidiruvda nom bilan birga ishlatiladi (masalan: Yunusobod).",)
